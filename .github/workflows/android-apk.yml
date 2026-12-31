@@ -30,19 +30,18 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      # The hosted Ubuntu runner already has Android command-line tools.
-      # Avoid android-actions/setup-android here: its legacy "tools" package
-      # request now fails because that SDK package is retired.
+      # Use the preinstalled command-line tools; the old SDK "tools"
+      # package requested by setup-android is retired.
       - name: Install Android SDK packages
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
-          if [[ -z "$SDKMANAGER" || ! -x "$SDKMANAGER" ]]; then
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
             echo "::error::Android sdkmanager was not found under $SDK_ROOT/cmdline-tools"
             exit 1
           fi
@@ -50,6 +49,8 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
+          # Do not enable pipefail here: yes exits with SIGPIPE after
+          # sdkmanager has accepted every license, which is expected.
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" --install "platforms;android-37" "platform-tools"
 
