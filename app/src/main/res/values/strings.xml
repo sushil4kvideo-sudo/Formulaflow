@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">FormulaFlow</string>
+    <string name="tagline">Scroll. Recall. Master.</string>
+    <string name="notification_channel_name">Daily Revision Reminders</string>
+    <string name="notification_channel_desc">Reminders for due formulas, weak topics, and daily study streaks.</string>
+</resources>

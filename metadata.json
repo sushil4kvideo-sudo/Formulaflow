@@ -1,0 +1,6 @@
+{
+  "name": "FormulaFlow",
+  "description": "Smart vertical formula revision, chemistry structures, graphs, and SM-2 spaced repetition for JEE Main, JEE Advanced, Class 11 and Class 12.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
