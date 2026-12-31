@@ -58,6 +58,24 @@ jobs:
 
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
+      # app/build.gradle.kts uses a project-local debug.keystore for debugConfig.
+      # The keystore is intentionally gitignored, so create an ephemeral CI copy.
+      - name: Generate debug signing keystore
+        shell: bash
+        run: |
+          set -eu
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -noprompt -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
