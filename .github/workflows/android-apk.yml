@@ -49,16 +49,17 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
-          # Feed license responses from a file. A live 'yes' pipe breaks
-          # under GitHub's default Bash pipefail setting after sdkmanager exits.
+          # Feed license responses from a file to avoid a broken pipe under
+          # GitHub Actions' default Bash pipefail setting.
           LICENSE_INPUT="$RUNNER_TEMP/android-sdk-licenses.txt"
           for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
             printf 'y\n'
           done > "$LICENSE_INPUT"
-          "$SDKMANAGER" --licenses < "$LICENSE_INPUT"
+          "$SDKMANAGER" --channel=3 --licenses < "$LICENSE_INPUT"
           rm -f "$LICENSE_INPUT"
 
-          "$SDKMANAGER" --install "platforms;android-37" "platform-tools"
+          # API 37 is a preview SDK in the current package repository.
+          "$SDKMANAGER" --channel=3 --install "platforms;android-37" "platform-tools"
 
       - name: Build debug APK
         run: |
