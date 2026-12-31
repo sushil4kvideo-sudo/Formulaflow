@@ -30,8 +30,7 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      # Use the preinstalled command-line tools; the old SDK "tools"
-      # package requested by setup-android is retired.
+      # Install the stable Android SDK API level used by app/build.gradle.kts.
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -49,17 +48,15 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
-          # Feed license responses from a file to avoid a broken pipe under
-          # GitHub Actions' default Bash pipefail setting.
+          # Supply responses from a file so no broken pipe is created.
           LICENSE_INPUT="$RUNNER_TEMP/android-sdk-licenses.txt"
           for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
             printf 'y\n'
           done > "$LICENSE_INPUT"
-          "$SDKMANAGER" --channel=3 --licenses < "$LICENSE_INPUT"
+          "$SDKMANAGER" --licenses < "$LICENSE_INPUT"
           rm -f "$LICENSE_INPUT"
 
-          # API 37 is a preview SDK in the current package repository.
-          "$SDKMANAGER" --channel=3 --install "platforms;android-37" "platform-tools"
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Build debug APK
         run: |
